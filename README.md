@@ -1,8 +1,9 @@
-# Frigate NVR — protótipo web
+# Corujão NVR — protótipo web
 
-Interface web responsiva para um NVR local, com painel ao vivo, revisão de eventos,
-lista de câmeras e preferências básicas. O protótipo roda sem dependências e mantém
-câmeras adicionadas e preferências no `localStorage` do navegador.
+O Corujão é uma interface web responsiva para um NVR local, inspirada na coruja da
+floresta amazônica. Inclui painel ao vivo, revisão de eventos, lista de câmeras e
+preferências básicas. O protótipo roda sem dependências e mantém câmeras adicionadas
+e preferências no `localStorage` do navegador.
 
 ## Executar
 
