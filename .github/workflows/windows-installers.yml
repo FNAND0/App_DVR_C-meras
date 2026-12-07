@@ -47,4 +47,4 @@ jobs:
       - name: Create draft release with installers
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/*.exe --draft --generate-notes --title "Corujão NVR $GITHUB_REF_NAME" --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" release/*.exe --repo "$GITHUB_REPOSITORY" --draft --generate-notes --title "Corujão NVR $GITHUB_REF_NAME" --verify-tag
