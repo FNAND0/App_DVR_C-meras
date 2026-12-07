@@ -7,8 +7,8 @@
   "scripts": {
     "start": "electron .",
     "check": "node --check main.cjs && node --check app.js",
-    "dist:win:x64": "electron-builder --win nsis --x64",
-    "dist:win:ia32": "electron-builder --win nsis --ia32",
+    "dist:win:x64": "electron-builder --win nsis --x64 --publish never",
+    "dist:win:ia32": "electron-builder --win nsis --ia32 --publish never",
     "dist:win": "npm run dist:win:x64 && npm run dist:win:ia32"
   },
   "devDependencies": {
