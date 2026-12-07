@@ -22,9 +22,11 @@ const sceneNames = ["scene-entry", "scene-sidewalk", "scene-garage", "scene-back
 const objectFilters = ["Todos os objetos", "Pessoa", "Carro", "Animal"];
 let cameras = loadCollection(STORAGE_KEYS.cameras, initialCameras);
 let settings = loadSettings();
+let profile = { name: settings.profileName };
 let activeView = "live";
 let currentEvents = makeEvents();
 let toastTimer;
+let editingCameraId = null;
 
 const content = document.querySelector("#appContent");
 const modal = document.querySelector("#cameraModal");
@@ -56,11 +58,14 @@ function loadSettings() {
     const confidence = Number(stored.confidence);
     return {
       retention: [3, 7, 14, 30].includes(retention) ? retention : 7,
-      confidence: [50, 60, 70, 80].includes(confidence) ? confidence : 60
+      confidence: [50, 60, 70, 80].includes(confidence) ? confidence : 60,
+      profileName: typeof stored.profileName === "string" && stored.profileName.trim()
+        ? stored.profileName.trim().slice(0, 48)
+        : "Administrador"
     };
   } catch (error) {
     console.warn("Não foi possível carregar as preferências locais.", error);
-    return { retention: 7, confidence: 60 };
+    return { retention: 7, confidence: 60, profileName: "Administrador" };
   }
 }
 
@@ -300,6 +305,7 @@ function renderCameras() {
         <article class="manage-card">
           <span class="manage-icon" aria-hidden="true">▦</span>
           <div class="manage-copy"><strong>${escapeHtml(camera.name)}</strong><small>${escapeHtml(camera.url || "Sem stream configurado · demonstração")}</small></div>
+          <button type="button" class="button button-small" data-action="edit-camera" data-camera-id="${escapeHtml(camera.id)}" aria-label="Editar ${escapeHtml(camera.name)}">Editar</button>
           <button type="button" class="manage-delete" data-action="remove-camera" data-camera-id="${escapeHtml(camera.id)}" aria-label="Remover ${escapeHtml(camera.name)}">×</button>
         </article>`).join("")}</div>`
       : `<div class="empty-state"><strong>Seu sistema ainda não tem câmeras</strong>Adicione uma câmera para salvar sua configuração localmente.</div>`}
@@ -311,8 +317,10 @@ function renderSettings() {
     ${pageHeading("PREFERÊNCIAS LOCAIS", "Configurações", "Ajustes demonstrativos salvos apenas neste navegador.")}
     <div class="settings-layout">
       <form class="panel settings-panel" id="settingsForm">
-        <h2>Gravação e detecção</h2>
+        <h2>Perfil e preferências locais</h2>
         <p>As preferências abaixo ainda não alteram gravações ou detecção de objetos reais.</p>
+        <div class="settings-field"><div><label for="profileName">Nome de exibição</label><small>Identificação visual neste dispositivo; não é uma conta autenticada.</small></div><input class="settings-input" id="profileName" name="profileName" maxlength="48" autocomplete="name" required></div>
+        <h2 class="settings-subheading">Gravação e detecção</h2>
         <div class="settings-field"><div><label for="retention">Retenção de gravações</label><small>Período planejado para preservar mídia local.</small></div><select id="retention" name="retention"><option value="3">3 dias</option><option value="7">7 dias</option><option value="14">14 dias</option><option value="30">30 dias</option></select></div>
         <div class="settings-field"><div><label for="confidence">Confiança mínima do objeto</label><small>Limite planejado para classificação de eventos.</small></div><select id="confidence" name="confidence"><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option></select></div>
         <div class="settings-foot"><button class="button button-primary" type="submit">Salvar preferências</button></div>
@@ -321,10 +329,17 @@ function renderSettings() {
     </div>`;
   document.querySelector("#retention").value = String(settings.retention);
   document.querySelector("#confidence").value = String(settings.confidence);
+  document.querySelector("#profileName").value = profile.name;
 }
 
 function render() {
   eventCount.textContent = String(currentEvents.length);
+  const displayName = profile.name || "Administrador";
+  const avatar = displayName.trim().charAt(0).toLocaleUpperCase("pt-BR") || "A";
+  document.querySelector("#sidebarProfileName").textContent = displayName;
+  document.querySelector("#sidebarAvatar").textContent = avatar;
+  document.querySelector("#topAvatar").textContent = avatar;
+  document.querySelector("#topAvatar").setAttribute("aria-label", displayName);
   const renderers = {
     live: renderLive,
     events: renderEvents,
@@ -349,15 +364,26 @@ function bindFeedErrors() {
   });
 }
 
-function openCameraModal() {
+function openCameraModal(cameraId = null) {
+  editingCameraId = cameraId;
   formError.textContent = "";
   cameraForm.reset();
+  const camera = cameras.find((item) => item.id === cameraId);
+  document.querySelector("#cameraModalTitle").textContent = camera ? "Editar câmera" : "Adicionar câmera";
+  cameraForm.querySelector('[type="submit"]').innerHTML = camera
+    ? 'Salvar alterações <span aria-hidden="true">→</span>'
+    : 'Adicionar câmera <span aria-hidden="true">→</span>';
+  if (camera) {
+    document.querySelector("#cameraName").value = camera.name;
+    document.querySelector("#cameraUrl").value = camera.url;
+  }
   modal.hidden = false;
   document.querySelector("#cameraName").focus();
 }
 
 function closeCameraModal() {
   modal.hidden = true;
+  editingCameraId = null;
   document.querySelector('[data-action="add-camera"]')?.focus();
 }
 
@@ -385,6 +411,7 @@ document.addEventListener("click", (event) => {
   if (!action) return;
 
   if (action.dataset.action === "add-camera") openCameraModal();
+  if (action.dataset.action === "edit-camera") openCameraModal(action.dataset.cameraId);
   if (action.dataset.action === "camera-info") {
     const camera = cameras.find((item) => item.id === action.dataset.cameraId);
     if (camera) notify(camera.url ? `Stream configurado para ${camera.name}. A inferência NVR não está conectada.` : `${camera.name}: prévia ilustrativa, sem stream real configurado.`);
@@ -428,20 +455,30 @@ cameraForm.addEventListener("submit", (event) => {
     formError.textContent = stream.message;
     return;
   }
-  const camera = {
-    id: globalThis.crypto?.randomUUID?.() || `camera-${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`,
-    name,
-    location: "Câmera IP",
-    url: stream.url,
-    scene: sceneNames[cameras.length % sceneNames.length]
-  };
-  cameras = [...cameras, camera];
+  const editingCamera = cameras.find((item) => item.id === editingCameraId);
+  const camera = editingCamera
+    ? { ...editingCamera, name, url: stream.url }
+    : {
+      id: globalThis.crypto?.randomUUID?.() || `camera-${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`,
+      name,
+      location: "Câmera IP",
+      url: stream.url,
+      scene: sceneNames[cameras.length % sceneNames.length]
+    };
+  const previousCameras = cameras;
+  cameras = editingCamera
+    ? cameras.map((item) => item.id === camera.id ? camera : item)
+    : [...cameras, camera];
   if (persist(STORAGE_KEYS.cameras, cameras)) {
     closeCameraModal();
     render();
-    notify(stream.url ? "Câmera salva. O stream será exibido se for compatível com este navegador." : "Câmera demonstrativa adicionada.");
+    notify(editingCamera
+      ? "Alterações da câmera salvas neste dispositivo."
+      : stream.url
+        ? "Câmera salva. O stream será exibido se for compatível com este navegador."
+        : "Câmera demonstrativa adicionada.");
   } else {
-    cameras = cameras.filter((item) => item.id !== camera.id);
+    cameras = previousCameras;
   }
 });
 
@@ -459,10 +496,21 @@ content.addEventListener("submit", (event) => {
   if (event.target.id !== "settingsForm") return;
   event.preventDefault();
   const formData = new FormData(event.target);
-  const nextSettings = { retention: Number(formData.get("retention")), confidence: Number(formData.get("confidence")) };
+  const nextSettings = {
+    retention: Number(formData.get("retention")),
+    confidence: Number(formData.get("confidence")),
+    profileName: String(formData.get("profileName") || "").trim()
+  };
+  if (!nextSettings.profileName) {
+    document.querySelector("#profileName").focus();
+    notify("Informe um nome para o perfil local.");
+    return;
+  }
   if (persist(STORAGE_KEYS.settings, nextSettings)) {
     settings = nextSettings;
-    notify("Preferências salvas neste navegador.");
+    profile = { name: settings.profileName };
+    render();
+    notify("Perfil e preferências salvos neste dispositivo.");
   }
 });
 

@@ -1,29 +1,80 @@
-# Corujão NVR — protótipo web
+# Corujão NVR — aplicativo desktop local
 
-O Corujão é uma interface web responsiva para um NVR local, inspirada na coruja da
-floresta amazônica. Inclui painel ao vivo, revisão de eventos, lista de câmeras e
-preferências básicas. O protótipo roda sem dependências e mantém câmeras adicionadas
-e preferências no `localStorage` do navegador.
+O Corujão é uma interface responsiva de demonstração para monitoramento local. A
+versão desktop empacota a interface com Electron e mantém câmeras e preferências no
+armazenamento local deste dispositivo. Ela não é um NVR completo nem substitui um
+sistema de segurança em produção.
 
-## Executar
+## Executar no desenvolvimento
 
-Abra `index.html` no navegador ou inicie um servidor estático na raiz:
+Requisitos: Node.js 22.12 ou superior e npm.
 
 ```sh
-python -m http.server 8000
+npm ci
+npm start
 ```
 
-Então acesse <http://localhost:8000>.
+Para validar a sintaxe:
 
-## Estado do protótipo
+```sh
+npm run check
+```
 
-- Os eventos e as câmeras iniciais são dados demonstrativos.
-- O cadastro de câmeras e as preferências são armazenados apenas no navegador atual.
-- Este protótipo não ingere RTSP, grava vídeo, executa detecção de objetos ou envia
-  notificações. Essas funções precisam de serviços locais (por exemplo, API, worker
-  de inferência, armazenamento, `go2rtc` e MQTT).
-- Para uma câmera real, a URL informada precisa ser um stream HTTP(S) compatível
-  com o navegador, como MJPEG. RTSP deve ser retransmitido por um serviço como
-  `go2rtc`; navegadores não reproduzem RTSP diretamente.
-- Não use este protótipo como sistema de segurança em produção: ele não implementa
-  autenticação, autorização nem persistência fora do navegador.
+Também é possível abrir `index.html` diretamente em um navegador, sem Electron.
+
+## Instaladores Windows
+
+Os instaladores NSIS são por usuário, não solicitam privilégios de administrador,
+permitem escolher a pasta de instalação e criam atalhos no Menu Iniciar e na área
+de trabalho. O assistente está configurado em português.
+O app não inicia com o Windows e não instala serviços em segundo plano.
+
+Em Windows com Node.js e npm instalados, execute:
+
+```sh
+npm ci
+npm run dist:win:x64
+npm run dist:win:ia32
+```
+
+Os arquivos `.exe` ficam em `release/`. A GitHub Action **Windows installers**
+gera os dois instaladores em Windows. A execução manual publica artifacts por 30
+dias; uma tag `v*` também cria um rascunho de GitHub Release com os instaladores,
+que pode ser publicado depois da revisão.
+
+O instalador x64 atende Windows 10/11 de 64 bits. O instalador x86 atende Windows
+10 de 32 bits e também pode rodar em Windows 10/11 de 64 bits via WoW64. Não existe
+Windows 11 de 32 bits. Para preservar compatibilidade x86, ambos os instaladores
+usam Electron 43.9.1, a última linha com binários Windows x86; isso não equivale à
+linha atual do Electron. Atualizações do runtime devem ser avaliadas com cuidado
+antes de cada distribuição.
+
+Os instaladores não são assinados digitalmente. O Windows pode exibir um aviso do
+SmartScreen; distribuição pública confiável exige certificado de assinatura de
+código e assinatura dos executáveis e instaladores no processo de release.
+
+## O que está implementado
+
+- Painel, eventos demonstrativos, pesquisa e filtro.
+- Cadastro, edição e remoção local de câmeras.
+- Preferências e nome de exibição salvos localmente.
+- Visualização de streams HTTP(S) compatíveis com imagem no navegador.
+- Janela Electron isolada, sem acesso Node.js no renderer, sem pop-ups e com
+  permissões do navegador negadas por padrão.
+- Protocolo local restrito a arquivos da interface, política CSP e instalador
+  por usuário sem elevação.
+
+## Requisitos do RAD ainda não implementados
+
+Autenticação por e-mail/OAuth/MFA, gestão de conta real, notificações push,
+sincronização entre dispositivos, API, persistência central, ingestão RTSP,
+gravação, detecção, criptografia de dados de negócio, SLA e métricas de latência
+dependem dos serviços de backend e da infraestrutura descritos no RAD. A tela de
+perfil atual é somente um nome de exibição local: não é uma conta nem controle de
+acesso. Os eventos e clipes apresentados são exemplos, não dados de câmeras.
+
+Não introduza credenciais de câmera na URL. O cadastro bloqueia usuário e senha
+embutidos no endereço; use um serviço local de retransmissão com autenticação.
+Streams HTTP não criptografam o tráfego; prefira HTTPS quando a câmera/serviço
+oferecer suporte. Esta versão não deve ser usada como sistema de segurança em
+produção.

@@ -1,0 +1,66 @@
+{
+  "name": "corujao-nvr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Painel local de monitoramento e revisão de câmeras.",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check main.cjs && node --check app.js",
+    "dist:win:x64": "electron-builder --win nsis --x64 --publish never",
+    "dist:win:ia32": "electron-builder --win nsis --ia32 --publish never",
+    "dist:win": "npm run dist:win:x64 && npm run dist:win:ia32"
+  },
+  "devDependencies": {
+    "electron": "43.9.1",
+    "electron-builder": "26.18.0"
+  },
+  "overrides": {
+    "glob": "^15.0.2",
+    "minimatch": "^11.0.10",
+    "tar": "^8.1.4"
+  },
+  "build": {
+    "appId": "br.com.corujaonvr.desktop",
+    "productName": "Corujão NVR",
+    "asar": true,
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "grantFileProtocolExtraPrivileges": false
+    },
+    "directories": {
+      "output": "release"
+    },
+    "artifactName": "${productName}-${version}-${arch}.${ext}",
+    "files": [
+      "main.cjs",
+      "index.html",
+      "app.js",
+      "styles.css",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Corujão NVR",
+      "installerLanguages": [
+        "pt_BR"
+      ],
+      "language": "1046",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    }
+  }
+}
