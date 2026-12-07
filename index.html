@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101311">
     <meta name="description" content="Painel local de monitoramento e revisão de câmeras.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http: https:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
     <title>Corujão NVR — Monitoramento local</title>
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
@@ -56,8 +57,8 @@
             <div class="system-card-foot"><span>PRIVACIDADE ATIVA</span><span aria-hidden="true">↗</span></div>
           </div>
           <div class="sidebar-user">
-            <div class="avatar">N</div>
-            <div><strong>Administrador</strong><small>Instância local</small></div>
+            <div class="avatar" id="sidebarAvatar">A</div>
+            <div><strong id="sidebarProfileName">Administrador</strong><small>Perfil local</small></div>
             <span class="more-dots" aria-hidden="true">···</span>
           </div>
         </div>
@@ -71,7 +72,7 @@
             <button class="icon-button notification-button" type="button" aria-label="Ver eventos recentes" data-view-link="events">
               <span aria-hidden="true">♧</span><i></i>
             </button>
-            <div class="top-avatar" aria-label="Administrador">N</div>
+            <div class="top-avatar" id="topAvatar" aria-label="Administrador">A</div>
           </div>
         </header>
 
@@ -87,10 +88,10 @@
         </div>
         <form id="cameraForm">
           <label for="cameraName">Nome da câmera</label>
-          <input id="cameraName" name="name" required maxlength="48" placeholder="Ex.: Entrada principal">
+          <input id="cameraName" name="name" required maxlength="48" autocomplete="off" placeholder="Ex.: Entrada principal">
           <label for="cameraUrl">URL do stream HTTP(S) <span class="optional">opcional</span></label>
-          <input id="cameraUrl" name="url" type="url" placeholder="http://servidor.local:1984/stream.mjpeg">
-          <p class="form-help">RTSP não é reproduzido diretamente pelo navegador. Use uma URL retransmitida por um serviço como go2rtc. Esta demonstração salva as informações apenas neste navegador.</p>
+          <input id="cameraUrl" name="url" type="url" maxlength="2048" autocomplete="url" placeholder="http://servidor.local:1984/stream.mjpeg">
+          <p class="form-help">RTSP não é reproduzido diretamente pelo navegador. Use uma URL retransmitida por um serviço como go2rtc. Ao configurar um stream HTTP(S), o endereço será acessado para exibir a imagem. As informações ficam neste dispositivo.</p>
           <div class="form-error" id="cameraFormError" role="alert"></div>
           <div class="modal-actions">
             <button class="button button-quiet modal-close" type="button">Cancelar</button>

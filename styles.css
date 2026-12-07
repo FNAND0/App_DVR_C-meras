@@ -211,11 +211,13 @@ h1 { margin: 8px 0 5px; font: 700 25px Manrope, sans-serif; letter-spacing: -.7p
 .settings-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, .75fr); gap: 14px; }
 .settings-panel { padding: 18px; }
 .settings-panel h2 { margin-bottom: 5px; font: 600 14px Manrope, sans-serif; }
+.settings-panel .settings-subheading { margin: 20px 0 5px; padding-top: 16px; border-top: 1px solid #29312b; }
 .settings-panel > p { margin-bottom: 18px; color: #89958b; font-size: 10px; line-height: 1.55; }
 .settings-field { display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; gap: 18px; padding: 13px 0; border-top: 1px solid #29312b; }
 .settings-field label { color: #d7dfd8; font-size: 10px; }
 .settings-field small { display: block; margin-top: 4px; color: #869187; font-size: 9px; }
 .settings-field select { height: 34px; padding: 0 8px; border: 1px solid var(--line-light); border-radius: 6px; color: #dce4dc; background: #171c18; font-size: 10px; }
+.settings-field .settings-input { width: 100%; height: 34px; padding: 0 8px; border: 1px solid var(--line-light); border-radius: 6px; color: #dce4dc; background: #171c18; font-size: 10px; }
 .settings-foot { display: flex; justify-content: flex-end; margin-top: 15px; }
 .privacy-callout { padding: 15px; border: 1px solid #33402f; border-radius: 9px; background: linear-gradient(145deg, #20291e, #191e1a); }
 .privacy-callout h3 { margin: 0 0 7px; color: #c6dfa7; font: 600 11px Manrope, sans-serif; }
