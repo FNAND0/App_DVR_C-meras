@@ -1,0 +1,14 @@
+api:
+  listen: ":1984"
+
+rtsp:
+  listen: ":8554"
+
+webrtc:
+  listen: ":8555"
+  candidates:
+    - 127.0.0.1:8555
+
+# Camera sources are added by the backend at startup using credentials from its
+# environment/database. This keeps secrets out of the frontend and this file.
+streams: {}

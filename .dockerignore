@@ -1,0 +1,13 @@
+.env
+.git
+.venv
+data
+dist
+build
+windows
+.github
+__pycache__
+*.py[cod]
+*.sqlite3*
+*.mp4
+server/test_main.py

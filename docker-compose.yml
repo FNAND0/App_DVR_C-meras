@@ -1,0 +1,36 @@
+services:
+  go2rtc:
+    image: alexxit/go2rtc:1.9.13
+    restart: unless-stopped
+    volumes:
+      - ./go2rtc.yaml:/config/go2rtc.yaml:ro
+    ports:
+      - "${GO2RTC_WEBRTC_BIND:-127.0.0.1}:${GO2RTC_WEBRTC_PORT:-8555}:8555/tcp"
+      - "${GO2RTC_WEBRTC_BIND:-127.0.0.1}:${GO2RTC_WEBRTC_PORT:-8555}:8555/udp"
+
+  nvr:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - go2rtc
+    environment:
+      TZ: America/Manaus
+      NVR_DATA_DIR: /data
+      NVR_RECORDINGS_DIR: /data/recordings
+      GO2RTC_API_URL: http://go2rtc:1984
+      GO2RTC_RTSP_URL: rtsp://go2rtc:8554
+      SEGMENT_SECONDS: ${SEGMENT_SECONDS:-300}
+      CAMERA_IP: ${CAMERA_IP:-192.168.0.2}
+      CAMERA_PORT: ${CAMERA_PORT:-554}
+      CAMERA_RTSP_PATH: ${CAMERA_RTSP_PATH:-/live/ch0}
+      CAMERA_USER: ${CAMERA_USER:-}
+      CAMERA_PASSWORD: ${CAMERA_PASSWORD:-}
+    volumes:
+      - nvr-data:/data
+    ports:
+      - "${NVR_BIND:-127.0.0.1}:${NVR_PORT:-8000}:8000"
+
+volumes:
+  nvr-data:
