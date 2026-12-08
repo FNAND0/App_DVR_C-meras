@@ -121,5 +121,6 @@ jobs:
           gh release create $env:GITHUB_REF_NAME `
             instalador/Instalador-Corujao-NVR-Windows-x64.exe `
             instalador/Instalador-Corujao-NVR-Windows-x64.exe.sha256 `
+            --repo $env:GITHUB_REPOSITORY `
             --title "NVR Corujão $env:VERSAO" `
             --notes "Instalador Windows 10/11 x64. Confira o SHA-256 publicado junto ao executável."
