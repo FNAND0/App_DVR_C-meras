@@ -6,6 +6,7 @@ $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $distRoot = Join-Path $root "dist"
 $appDir = Join-Path $distRoot "CorujaoNVR"
+$specFile = Join-Path $distRoot "CorujaoNVR.spec"
 $temporaryRoot = Join-Path $env:TEMP ("corujao-nvr-build-" + [Guid]::NewGuid().ToString("N"))
 $go2rtcUrl = "https://github.com/AlexxIT/go2rtc/releases/download/v1.9.13/go2rtc_win64.zip"
 $ffmpegUrl = "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.1-latest-win64-lgpl-9.1.zip"
@@ -42,7 +43,7 @@ try {
     & $python -m PyInstaller --noconfirm --clean --onedir --console `
         --name CorujaoNVR --distpath $distRoot `
         --workpath (Join-Path $temporaryRoot "work") `
-        --specpath $temporaryRoot `
+        --specpath $distRoot `
         --collect-all uvicorn --collect-all fastapi `
         --collect-all websockets --collect-all tzdata `
         windows/launcher.py
@@ -111,5 +112,8 @@ try {
 finally {
     if (Test-Path $temporaryRoot) {
         Remove-Item -LiteralPath $temporaryRoot -Recurse -Force
+    }
+    if (Test-Path $specFile) {
+        Remove-Item -LiteralPath $specFile -Force
     }
 }
