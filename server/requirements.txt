@@ -2,4 +2,4 @@ fastapi>=0.115,<1
 httpx>=0.27,<1
 uvicorn[standard]>=0.30,<1
 websockets>=13,<16
-tzdata>=2024.1,<2030
+tzdata>=2026.6,<2030
