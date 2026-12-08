@@ -31,14 +31,23 @@ jobs:
     runs-on: windows-latest
     defaults:
       run:
-        working-directory: source
+        working-directory: ${{ runner.temp }}/source
     outputs:
       version: ${{ steps.version.outputs.value }}
     steps:
       - name: Baixar o código
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          path: source
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          $source = Join-Path $env:RUNNER_TEMP "source"
+          git init --quiet $source
+          if ($LASTEXITCODE -ne 0) { throw "Não foi possível iniciar o checkout temporário." }
+          git -C $source remote add origin "https://github.com/$env:GITHUB_REPOSITORY"
+          if ($LASTEXITCODE -ne 0) { throw "Não foi possível configurar a origem do código." }
+          git -C $source fetch --quiet --depth 1 origin $env:GITHUB_REF
+          if ($LASTEXITCODE -ne 0) { throw "Não foi possível baixar a revisão solicitada." }
+          git -C $source checkout --quiet --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw "Não foi possível selecionar a revisão solicitada." }
 
       - name: Preparar Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
@@ -79,8 +88,8 @@ jobs:
         with:
           name: Instalador-Corujao-NVR-Windows-x64
           path: |
-            source/dist/installer/Instalador-Corujao-NVR-Windows-x64.exe
-            source/dist/installer/Instalador-Corujao-NVR-Windows-x64.exe.sha256
+            ${{ runner.temp }}/source/dist/installer/Instalador-Corujao-NVR-Windows-x64.exe
+            ${{ runner.temp }}/source/dist/installer/Instalador-Corujao-NVR-Windows-x64.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
