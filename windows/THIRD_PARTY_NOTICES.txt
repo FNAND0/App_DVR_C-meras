@@ -1,0 +1,16 @@
+Componentes de terceiros incluídos no instalador x64 do Corujão NVR
+
+go2rtc v1.9.13
+- Projeto: https://github.com/AlexxIT/go2rtc
+- Licença MIT.
+- O texto da licença MIT acompanha o instalador em LICENSES/go2rtc-LICENSE.txt.
+
+FFmpeg n9.1 (build LGPL, sem variante GPL)
+- Projeto: https://ffmpeg.org/
+- Licença LGPL 2.1 ou posterior.
+- Código-fonte correspondente: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+- Build usado: https://github.com/FFmpeg-Builds/FFmpeg-Builds
+- O texto da licença LGPL acompanha o instalador em LICENSES/FFmpeg-LGPL-2.1.txt.
+
+As dependências Python incluídas e os textos de suas licenças estão em
+LICENSES/python-dependencies.md.
